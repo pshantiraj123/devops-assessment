@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:15
+    container_name: hotelbookings-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app_admin
+      POSTGRES_PASSWORD: local_dev_password
+      POSTGRES_DB: appdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Postgres only auto-runs files directly inside /docker-entrypoint-initdb.d
+      # (not subfolders), so everything that must run on first boot lives in db/init,
+      # in filename order: 001 = schema, 002 = indexes, 003 = seed data.
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_admin -d appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
